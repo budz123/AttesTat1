@@ -1,0 +1,251 @@
+{
+  "metadata": {
+    "kernelspec": {
+      "name": "xpython",
+      "display_name": "Python 3.13 (XPython)",
+      "language": "python"
+    },
+    "language_info": {
+      "codemirror_mode": {
+        "name": "ipython",
+        "version": 3
+      },
+      "file_extension": ".py",
+      "mimetype": "text/x-python",
+      "name": "python",
+      "nbconvert_exporter": "python",
+      "pygments_lexer": "ipython3",
+      "version": "3.13.1"
+    }
+  },
+  "nbformat_minor": 5,
+  "nbformat": 4,
+  "cells": [
+    {
+      "id": "f0946dfc-4e72-4dbe-bfe3-57c717cb4f2d",
+      "cell_type": "code",
+      "source": "import pandas as pd\nimport numpy as np\nimport matplotlib.pyplot as plt\nimport seaborn as sns\nfrom IPython.display import display\n\n%matplotlib inline\nsns.set_style(\"whitegrid\")\nplt.rcParams[\"figure.figsize\"] = (12, 6)\n\nDATA_PATH = \"strange_places_v5.1.csv\"\n\ndf = pd.read_csv(DATA_PATH)\ndf[\"date\"] = pd.to_datetime(df[\"date\"], errors=\"coerce\")\n\nprint(\"Размер исходного датафрейма:\", df.shape)\ndisplay(df.head())\ndf.info()\ndisplay(df[\"category\"].value_counts())",
+      "metadata": {
+        "trusted": true
+      },
+      "outputs": [
+        {
+          "ename": "<class 'ModuleNotFoundError'>",
+          "evalue": "No module named 'pandas'",
+          "traceback": [
+            "\u001b[31m---------------------------------------------------------------------------\u001b[39m",
+            "\u001b[31mModuleNotFoundError\u001b[39m                       Traceback (most recent call last)",
+            "\u001b[36mCell\u001b[39m\u001b[36m \u001b[39m\u001b[32mIn[21]\u001b[39m\u001b[32m, line 1\u001b[39m\n\u001b[32m----> \u001b[39m\u001b[32m1\u001b[39m \u001b[38;5;28;01mimport\u001b[39;00m pandas \u001b[38;5;28;01mas\u001b[39;00m pd\n\u001b[32m      2\u001b[39m \u001b[38;5;28;01mimport\u001b[39;00m numpy \u001b[38;5;28;01mas\u001b[39;00m np\n\u001b[32m      3\u001b[39m \u001b[38;5;28;01mimport\u001b[39;00m matplotlib.pyplot \u001b[38;5;28;01mas\u001b[39;00m plt\n\u001b[32m      4\u001b[39m \u001b[38;5;28;01mimport\u001b[39;00m seaborn \u001b[38;5;28;01mas\u001b[39;00m sns\n",
+            "\u001b[31mModuleNotFoundError\u001b[39m: No module named 'pandas'"
+          ],
+          "output_type": "error"
+        }
+      ],
+      "execution_count": 21
+    },
+    {
+      "id": "8d074748-8ef1-4ea7-a40d-38edab1d65a7",
+      "cell_type": "code",
+      "source": "sql_view = \"\"\"\nCREATE VIEW strange_phenomena_analysis AS\nSELECT\n    category,\n    latitude,\n    longitude,\n    name,\n    description,\n    date,\n    YEAR(date) AS year,\n    MONTH(date) AS month,\n    CASE \n        WHEN MONTH(date) IN (12, 1, 2) THEN 'Winter'\n        WHEN MONTH(date) IN (3, 4, 5) THEN 'Spring'\n        WHEN MONTH(date) IN (6, 7, 8) THEN 'Summer'\n        ELSE 'Autumn'\n    END AS season,\n    CASE\n        WHEN latitude > 0 THEN 'Northern'\n        ELSE 'Southern'\n    END AS hemisphere,\n    ROUND(latitude, 0) AS lat_zone,\n    ROUND(longitude, 0) AS lon_zone\nFROM strange_places;\n\"\"\"\n\nprint(sql_view)",
+      "metadata": {
+        "trusted": true
+      },
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": "\nCREATE VIEW strange_phenomena_analysis AS\nSELECT\n    category,\n    latitude,\n    longitude,\n    name,\n    description,\n    date,\n    YEAR(date) AS year,\n    MONTH(date) AS month,\n    CASE \n        WHEN MONTH(date) IN (12, 1, 2) THEN 'Winter'\n        WHEN MONTH(date) IN (3, 4, 5) THEN 'Spring'\n        WHEN MONTH(date) IN (6, 7, 8) THEN 'Summer'\n        ELSE 'Autumn'\n    END AS season,\n    CASE\n        WHEN latitude > 0 THEN 'Northern'\n        ELSE 'Southern'\n    END AS hemisphere,\n    ROUND(latitude, 0) AS lat_zone,\n    ROUND(longitude, 0) AS lon_zone\nFROM strange_places;\n\n"
+        }
+      ],
+      "execution_count": 13
+    },
+    {
+      "id": "4fdcad5d-0d17-4bec-9c63-828b7fb1c811",
+      "cell_type": "code",
+      "source": "print(\"Пропуски по столбцам:\")\ndisplay(df.isnull().sum())\n\nplt.figure(figsize=(12, 6))\ndf[\"category\"].value_counts().plot(kind=\"bar\")\nplt.title(\"Распределение категорий явлений\")\nplt.xlabel(\"Категория\")\nplt.ylabel(\"Количество\")\nplt.xticks(rotation=45, ha=\"right\")\nplt.tight_layout()\nplt.show()",
+      "metadata": {
+        "trusted": true
+      },
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": "Пропуски по столбцам:\n"
+        }
+      ],
+      "execution_count": 14
+    },
+    {
+      "id": "05c9e323-e960-4610-9b0d-e9ab280a367f",
+      "cell_type": "code",
+      "source": "plt.figure(figsize=(14, 10))\nsample = df.sample(min(5000, len(df)), random_state=42)\n\nscatter = plt.scatter(\n    sample[\"longitude\"],\n    sample[\"latitude\"],\n    c=pd.factorize(sample[\"category\"])[0],\n    cmap=\"tab20\",\n    alpha=0.6,\n    s=5\n)\nplt.xlabel(\"Долгота\")\nplt.ylabel(\"Широта\")\nplt.title(\"Географическое распределение загадочных явлений\")\nplt.colorbar(scatter, label=\"Категория\")\nplt.tight_layout()\nplt.show()",
+      "metadata": {
+        "trusted": true
+      },
+      "outputs": [
+        {
+          "ename": "<class 'NameError'>",
+          "evalue": "name 'plt' is not defined",
+          "traceback": [
+            "\u001b[31m---------------------------------------------------------------------------\u001b[39m",
+            "\u001b[31mNameError\u001b[39m                                 Traceback (most recent call last)",
+            "\u001b[36mCell\u001b[39m\u001b[36m \u001b[39m\u001b[32mIn[15]\u001b[39m\u001b[32m, line 1\u001b[39m\n\u001b[32m----> \u001b[39m\u001b[32m1\u001b[39m plt.figure(figsize=(\u001b[32m14\u001b[39m, \u001b[32m10\u001b[39m))\n\u001b[32m      2\u001b[39m sample = df.sample(min(\u001b[32m5000\u001b[39m, len(df)), random_state=\u001b[32m42\u001b[39m)\n\u001b[32m      3\u001b[39m \n\u001b[32m      4\u001b[39m scatter = plt.scatter(\n",
+            "\u001b[31mNameError\u001b[39m: name 'plt' is not defined"
+          ],
+          "output_type": "error"
+        }
+      ],
+      "execution_count": 15
+    },
+    {
+      "id": "c0096d59-6591-4a10-bd60-b3b15b476a30",
+      "cell_type": "code",
+      "source": "df[\"month\"] = df[\"date\"].dt.month\n\nplt.figure(figsize=(12, 6))\nsns.heatmap(pd.crosstab(df[\"category\"], df[\"month\"]), cmap=\"YlOrRd\", annot=False)\nplt.title(\"Тепловая карта сезонности явлений по категориям\")\nplt.tight_layout()\nplt.show()",
+      "metadata": {
+        "trusted": true
+      },
+      "outputs": [
+        {
+          "ename": "<class 'NameError'>",
+          "evalue": "name 'df' is not defined",
+          "traceback": [
+            "\u001b[31m---------------------------------------------------------------------------\u001b[39m",
+            "\u001b[31mNameError\u001b[39m                                 Traceback (most recent call last)",
+            "\u001b[36mCell\u001b[39m\u001b[36m \u001b[39m\u001b[32mIn[16]\u001b[39m\u001b[32m, line 1\u001b[39m\n\u001b[32m----> \u001b[39m\u001b[32m1\u001b[39m df[\u001b[33m\"month\"\u001b[39m] = df[\u001b[33m\"date\"\u001b[39m].dt.month\n\u001b[32m      2\u001b[39m \n\u001b[32m      3\u001b[39m plt.figure(figsize=(\u001b[32m12\u001b[39m, \u001b[32m6\u001b[39m))\n\u001b[32m      4\u001b[39m sns.heatmap(pd.crosstab(df[\u001b[33m\"category\"\u001b[39m], df[\u001b[33m\"month\"\u001b[39m]), cmap=\u001b[33m\"YlOrRd\"\u001b[39m, annot=\u001b[38;5;28;01mFalse\u001b[39;00m)\n",
+            "\u001b[31mNameError\u001b[39m: name 'df' is not defined"
+          ],
+          "output_type": "error"
+        }
+      ],
+      "execution_count": 16
+    },
+    {
+      "id": "0c385e74-e79a-455f-b534-43a1c8c9f410",
+      "cell_type": "code",
+      "source": "plt.figure(figsize=(12, 6))\nsns.boxplot(data=df, x=\"category\", y=\"latitude\")\nplt.xticks(rotation=45, ha=\"right\")\nplt.title(\"Распределение широт по категориям явлений\")\nplt.tight_layout()\nplt.show()",
+      "metadata": {
+        "trusted": true
+      },
+      "outputs": [
+        {
+          "ename": "<class 'NameError'>",
+          "evalue": "name 'plt' is not defined",
+          "traceback": [
+            "\u001b[31m---------------------------------------------------------------------------\u001b[39m",
+            "\u001b[31mNameError\u001b[39m                                 Traceback (most recent call last)",
+            "\u001b[36mCell\u001b[39m\u001b[36m \u001b[39m\u001b[32mIn[17]\u001b[39m\u001b[32m, line 1\u001b[39m\n\u001b[32m----> \u001b[39m\u001b[32m1\u001b[39m plt.figure(figsize=(\u001b[32m12\u001b[39m, \u001b[32m6\u001b[39m))\n\u001b[32m      2\u001b[39m sns.boxplot(data=df, x=\u001b[33m\"category\"\u001b[39m, y=\u001b[33m\"latitude\"\u001b[39m)\n\u001b[32m      3\u001b[39m plt.xticks(rotation=\u001b[32m45\u001b[39m, ha=\u001b[33m\"right\"\u001b[39m)\n\u001b[32m      4\u001b[39m plt.title(\u001b[33m\"Распределение широт по категориям явлений\"\u001b[39m)\n",
+            "\u001b[31mNameError\u001b[39m: name 'plt' is not defined"
+          ],
+          "output_type": "error"
+        }
+      ],
+      "execution_count": 17
+    },
+    {
+      "id": "471ad525-10df-4503-be50-f3bfc3d03ceb",
+      "cell_type": "code",
+      "source": "df[\"hemisphere\"] = np.where(df[\"latitude\"] > 0, \"Northern\", \"Southern\")\n\nplt.figure(figsize=(12, 6))\nsns.countplot(data=df, x=\"hemisphere\", hue=\"category\")\nplt.title(\"Распределение явлений по полушариям\")\nplt.xticks(rotation=45, ha=\"right\")\nplt.legend(bbox_to_anchor=(1.05, 1), loc=\"upper left\")\nplt.tight_layout()\nplt.show()",
+      "metadata": {
+        "trusted": true
+      },
+      "outputs": [
+        {
+          "ename": "<class 'NameError'>",
+          "evalue": "name 'np' is not defined",
+          "traceback": [
+            "\u001b[31m---------------------------------------------------------------------------\u001b[39m",
+            "\u001b[31mNameError\u001b[39m                                 Traceback (most recent call last)",
+            "\u001b[36mCell\u001b[39m\u001b[36m \u001b[39m\u001b[32mIn[18]\u001b[39m\u001b[32m, line 1\u001b[39m\n\u001b[32m----> \u001b[39m\u001b[32m1\u001b[39m df[\u001b[33m\"hemisphere\"\u001b[39m] = np.where(df[\u001b[33m\"latitude\"\u001b[39m] > \u001b[32m0\u001b[39m, \u001b[33m\"Northern\"\u001b[39m, \u001b[33m\"Southern\"\u001b[39m)\n\u001b[32m      2\u001b[39m \n\u001b[32m      3\u001b[39m plt.figure(figsize=(\u001b[32m12\u001b[39m, \u001b[32m6\u001b[39m))\n\u001b[32m      4\u001b[39m sns.countplot(data=df, x=\u001b[33m\"hemisphere\"\u001b[39m, hue=\u001b[33m\"category\"\u001b[39m)\n",
+            "\u001b[31mNameError\u001b[39m: name 'np' is not defined"
+          ],
+          "output_type": "error"
+        }
+      ],
+      "execution_count": 18
+    },
+    {
+      "id": "82c35d86-a2f3-45df-b6ee-78c5e987d1be",
+      "cell_type": "code",
+      "source": "df[\"year\"] = df[\"date\"].dt.year\nyearly_counts = df.groupby([\"year\", \"category\"]).size().unstack().fillna(0)\n\nyearly_counts.plot(figsize=(14, 8))\nplt.title(\"Динамика регистрации явлений по годам\")\nplt.ylabel(\"Количество\")\nplt.tight_layout()\nplt.show()",
+      "metadata": {
+        "trusted": true
+      },
+      "outputs": [
+        {
+          "ename": "<class 'NameError'>",
+          "evalue": "name 'df' is not defined",
+          "traceback": [
+            "\u001b[31m---------------------------------------------------------------------------\u001b[39m",
+            "\u001b[31mNameError\u001b[39m                                 Traceback (most recent call last)",
+            "\u001b[36mCell\u001b[39m\u001b[36m \u001b[39m\u001b[32mIn[19]\u001b[39m\u001b[32m, line 1\u001b[39m\n\u001b[32m----> \u001b[39m\u001b[32m1\u001b[39m df[\u001b[33m\"year\"\u001b[39m] = df[\u001b[33m\"date\"\u001b[39m].dt.year\n\u001b[32m      2\u001b[39m yearly_counts = df.groupby([\u001b[33m\"year\"\u001b[39m, \u001b[33m\"category\"\u001b[39m]).size().unstack().fillna(\u001b[32m0\u001b[39m)\n\u001b[32m      3\u001b[39m \n\u001b[32m      4\u001b[39m yearly_counts.plot(figsize=(\u001b[32m14\u001b[39m, \u001b[32m8\u001b[39m))\n",
+            "\u001b[31mNameError\u001b[39m: name 'df' is not defined"
+          ],
+          "output_type": "error"
+        }
+      ],
+      "execution_count": 19
+    },
+    {
+      "id": "43df9880-87b9-495c-a038-1268e9012aaa",
+      "cell_type": "code",
+      "source": "df_raw = df.copy()\n\n# description не критичен — заполняем\ndf[\"description\"] = df[\"description\"].fillna(\"No description\")\n\n# date критичен для временных признаков — удаляем\ndf = df.dropna(subset=[\"date\"])\n\n# координаты обязательны\ndf = df.dropna(subset=[\"latitude\", \"longitude\"])\n\n# допустимые диапазоны координат\ndf = df[(df[\"latitude\"] >= -90) & (df[\"latitude\"] <= 90)]\ndf = df[(df[\"longitude\"] >= -180) & (df[\"longitude\"] <= 180)]\n\n# дубликаты по координатам + названию\ndf = df.drop_duplicates(subset=[\"latitude\", \"longitude\", \"name\"])\n\n# будущие даты\ndf = df[df[\"date\"] <= pd.Timestamp.now()]\n\n# только известные категории\nvalid_categories = [\n    \"tornadoes\", \"caves\", \"ufo_sightings\", \"megalithic_sites\",\n    \"meteorite_landings\", \"ghost_towns\", \"storm_events\",\n    \"haunted_places\", \"thermal_springs\", \"bigfoot_sightings\",\n    \"earthquakes\", \"shipwrecks\", \"fireballs\", \"volcanoes\"\n]\ndf = df[df[\"category\"].isin(valid_categories)]\n\nprint(\"Размер до очистки:\", df_raw.shape)\nprint(\"Размер после очистки:\", df.shape)\ndisplay(df.head())\ndisplay(df[\"category\"].value_counts())",
+      "metadata": {
+        "trusted": true
+      },
+      "outputs": [
+        {
+          "ename": "<class 'NameError'>",
+          "evalue": "name 'df' is not defined",
+          "traceback": [
+            "\u001b[31m---------------------------------------------------------------------------\u001b[39m",
+            "\u001b[31mNameError\u001b[39m                                 Traceback (most recent call last)",
+            "\u001b[36mCell\u001b[39m\u001b[36m \u001b[39m\u001b[32mIn[20]\u001b[39m\u001b[32m, line 1\u001b[39m\n\u001b[32m----> \u001b[39m\u001b[32m1\u001b[39m df_raw = df.copy()\n\u001b[32m      2\u001b[39m \n\u001b[32m      3\u001b[39m \u001b[38;5;66;03m# description не критичен — заполняем\u001b[39;00m\n\u001b[32m      4\u001b[39m df[\u001b[33m\"description\"\u001b[39m] = df[\u001b[33m\"description\"\u001b[39m].fillna(\u001b[33m\"No description\"\u001b[39m)\n",
+            "\u001b[31mNameError\u001b[39m: name 'df' is not defined"
+          ],
+          "output_type": "error"
+        }
+      ],
+      "execution_count": 20
+    },
+    {
+      "id": "62636a9b-8375-4e06-864b-e26dc44a17da",
+      "cell_type": "code",
+      "source": "",
+      "metadata": {
+        "trusted": true
+      },
+      "outputs": [],
+      "execution_count": null
+    },
+    {
+      "id": "c3ec4030-6e7f-494d-85a9-505d8d868ce5",
+      "cell_type": "code",
+      "source": "",
+      "metadata": {
+        "trusted": true
+      },
+      "outputs": [],
+      "execution_count": null
+    },
+    {
+      "id": "b8393ebb-bca9-45b6-bfb7-71576b9d0190",
+      "cell_type": "code",
+      "source": "",
+      "metadata": {
+        "trusted": true
+      },
+      "outputs": [],
+      "execution_count": null
+    },
+    {
+      "id": "651f56fc-665c-4c02-af10-ff4bed378fc9",
+      "cell_type": "code",
+      "source": "",
+      "metadata": {
+        "trusted": true
+      },
+      "outputs": [],
+      "execution_count": null
+    }
+  ]
+}
